@@ -21,9 +21,13 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Dictador runtime (never commit captured audio or user config)
+# DictaWave runtime (never commit captured audio or user config)
 *.wav
 *.pcm
 
 # Claude Code local (per-user) settings
 .claude/settings.local.json
+
+# Spec Kit scaffolding (internal dev process, not part of the product)
+.specify/
+.claude/skills/speckit-*/

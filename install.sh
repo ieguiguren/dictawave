@@ -70,7 +70,7 @@ fi
 
 # --- Step 2: Python dependencies ---
 echo "==> Installing Python dependencies..."
-pip install --user --break-system-packages -q sounddevice evdev webrtcvad tomli-w
+pip install --user --break-system-packages -q sounddevice evdev webrtcvad tomli-w numpy
 
 # --- Step 3 & 4: key detection + confirm ---
 if [[ -z "$KEY_NAME" ]]; then
