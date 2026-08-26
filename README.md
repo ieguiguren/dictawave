@@ -20,8 +20,14 @@ double-tap key (evdev) → audio capture (16kHz mono) → VAD phrase segmentatio
    → local Whisper (CUDA) → xdotool text injection at the cursor
 ```
 
-A floating GTK4 HUD shows a live microphone-volume bar while dictating. Dictation
-ends on a second double-tap or after 3.5s of silence.
+A short beep marks the start and end of dictation, so you always know when it's
+listening — no window to look at, no cursor to babysit. Just double-tap, talk, and
+the text lands in whatever field is focused. Dictation ends on a second double-tap
+or after 3.5s of silence.
+
+(If GTK4 is installed, an optional floating HUD with a live volume bar is also
+available — see [Requirements](#requirements) — but it's entirely optional; the
+daemon runs the same without it.)
 
 ## Requirements
 
