@@ -79,6 +79,24 @@ Or edit `~/.config/dictawave/config.toml` directly and run
 [contracts/config-schema.md](specs/001-double-tap-dictation/contracts/config-schema.md)
 for the full schema and validation rules.
 
+### Using a remote Whisper instead of local
+
+Set `[cloud_fallback]` to point at any server implementing
+`POST /v1/audio/transcriptions` (OpenAI's API, or a self-hosted whisper.cpp /
+faster-whisper server):
+
+```toml
+[cloud_fallback]
+enabled = true
+endpoint = "https://api.openai.com/v1/audio/transcriptions"
+api_key = "sk-..."
+model = "whisper-1"
+```
+
+It is used automatically whenever the local model fails to load or transcribe — which
+also covers machines with no GPU or no `openai-whisper` installed, effectively making
+the remote endpoint the only backend in practice.
+
 ## Uninstall
 
 ```bash

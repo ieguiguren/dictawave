@@ -16,8 +16,10 @@ device = "auto"              # "auto" | "cuda" | "cpu"
 language = "en"              # str — BCP-47 code
 
 [cloud_fallback]
-enabled = false              # bool
+enabled = false              # bool — use a remote Whisper endpoint instead of/alongside local
 endpoint = ""                # str — must start with "https://" if non-empty
+api_key = ""                 # str — sent as "Authorization: Bearer <key>" if non-empty
+model = "whisper-1"          # str — model name sent to the endpoint
 
 [daemon]
 vad_silence_seconds = 3.5   # float, 0.5–30.0
@@ -36,6 +38,7 @@ type_delay_ms = 12           # per-char delay for "type"; 0 mangles accented cha
 | `hotkey.key` | Non-empty, valid evdev KEY_* constant | Daemon exits with code 1 |
 | `hotkey.double_tap_ms` | Integer 50–2000 | Daemon exits with code 1 |
 | `cloud_fallback.endpoint` | Empty OR starts with `https://` | Daemon exits with code 1 |
+| `cloud_fallback.model` | Non-empty if `enabled = true` | Daemon exits with code 1 |
 | `daemon.vad_silence_seconds` | Float 0.5–30.0 | Daemon exits with code 1 |
 | `daemon.vad_aggressiveness` | Integer 0–3 | Daemon exits with code 1 |
 | `injection.method` | `"paste"` or `"type"` | Daemon exits with code 1 |

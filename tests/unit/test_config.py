@@ -45,6 +45,29 @@ def test_cloud_enabled_without_endpoint_rejected():
         valid_config(cloud_enabled=True, cloud_endpoint="").validate()
 
 
+def test_cloud_enabled_without_model_rejected():
+    with pytest.raises(ConfigError):
+        valid_config(
+            cloud_enabled=True, cloud_endpoint="https://example.com", cloud_model=""
+        ).validate()
+
+
+def test_cloud_fallback_roundtrip(tmp_path):
+    path = tmp_path / "config.toml"
+    original = valid_config(
+        cloud_enabled=True,
+        cloud_endpoint="https://example.com/v1/audio/transcriptions",
+        cloud_api_key="sk-test",
+        cloud_model="whisper-1",
+    )
+    write_config(original, path=path)
+    loaded = load_config(path=path)
+    assert loaded.cloud_enabled is True
+    assert loaded.cloud_endpoint == "https://example.com/v1/audio/transcriptions"
+    assert loaded.cloud_api_key == "sk-test"
+    assert loaded.cloud_model == "whisper-1"
+
+
 @pytest.mark.parametrize("secs", [0.4, 30.1])
 def test_vad_seconds_out_of_range(secs):
     with pytest.raises(ConfigError):

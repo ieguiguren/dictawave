@@ -96,6 +96,8 @@ language = "$LANGUAGE"
 [cloud_fallback]
 enabled = false
 endpoint = ""
+api_key = ""
+model = "whisper-1"
 
 [daemon]
 vad_silence_seconds = 3.5

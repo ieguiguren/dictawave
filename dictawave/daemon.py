@@ -23,7 +23,7 @@ from .hud import HUD
 from .injection import TextInjector
 from .notify import get_logger, notify
 from .sound import play_start, play_stop
-from .stt import STTError, WhisperEngine
+from .stt import CloudWhisperEngine, STTError, WhisperEngine
 from .types import AudioChunk, DaemonState, DictationSession
 from .vad import FRAME_BYTES, SilenceDetector
 
@@ -46,11 +46,23 @@ class Daemon:
         self._stop = threading.Event()
 
         self.stt = WhisperEngine(config.model, config.device, config.language)
+        self.cloud_stt = (
+            CloudWhisperEngine(
+                config.cloud_endpoint,
+                config.cloud_model,
+                config.language,
+                config.cloud_api_key,
+            )
+            if config.cloud_enabled
+            else None
+        )
         self.injector = TextInjector(config.injection_method, config.type_delay_ms)
         self.hud = HUD()
         self._hotkey: HotkeyListener | None = None
         self._tap = DoubleTapDetector(config.double_tap_ms)
-        self._cooldown_until = 0.0  # ignore key-downs before this monotonic-ish timestamp
+        self._cooldown_until = (
+            0.0  # ignore key-downs before this monotonic-ish timestamp
+        )
 
         self._session: DictationSession | None = None
         self._session_thread: threading.Thread | None = None
@@ -99,7 +111,9 @@ class Daemon:
         self._cancel_unload_timer()
         if self.config.idle_unload_seconds <= 0:
             return
-        self._unload_timer = threading.Timer(self.config.idle_unload_seconds, self.stt.unload)
+        self._unload_timer = threading.Timer(
+            self.config.idle_unload_seconds, self.stt.unload
+        )
         self._unload_timer.daemon = True
         self._unload_timer.start()
 
@@ -147,9 +161,17 @@ class Daemon:
             try:
                 self.stt.load()
             except STTError as exc:
-                self.log.error("STT unavailable on activation: %s", exc)
-                notify("Dictation unavailable", "Speech engine could not load.", "critical")
-                return
+                if self.cloud_stt is None:
+                    self.log.error("STT unavailable on activation: %s", exc)
+                    notify(
+                        "Dictation unavailable",
+                        "Speech engine could not load.",
+                        "critical",
+                    )
+                    return
+                self.log.warning(
+                    "Local STT unavailable (%s); using cloud_fallback endpoint", exc
+                )
 
         self._session = DictationSession()
         self.state = DaemonState.DICTATING
@@ -208,8 +230,12 @@ class Daemon:
 
         session = self._session
         assert session is not None
-        silence = SilenceDetector(self.config.vad_aggressiveness, self.config.vad_silence_seconds)
-        phrase_pause = SilenceDetector(self.config.vad_aggressiveness, _PHRASE_PAUSE_SECONDS)
+        silence = SilenceDetector(
+            self.config.vad_aggressiveness, self.config.vad_silence_seconds
+        )
+        phrase_pause = SilenceDetector(
+            self.config.vad_aggressiveness, _PHRASE_PAUSE_SECONDS
+        )
         phrase_buffer = bytearray()
         spoke_since_flush = False
 
@@ -219,17 +245,40 @@ class Daemon:
                 phrase_buffer = bytearray()
                 spoke_since_flush = False
                 return
-            audio = np.frombuffer(bytes(phrase_buffer), dtype=np.int16).astype(np.float32) / 32768.0
+            audio = (
+                np.frombuffer(bytes(phrase_buffer), dtype=np.int16).astype(np.float32)
+                / 32768.0
+            )
             phrase_buffer = bytearray()
             spoke_since_flush = False
             try:
                 text = self.stt.transcribe(audio)
-            except STTError as exc:
-                self.log.error("Phrase transcription failed: %s", exc)
-                notify("Dictation error", "Speech engine failed during dictation.", "critical")
-                if session.end_reason is None:
-                    session.end_reason = "error"
-                return
+            except STTError as local_exc:
+                if self.cloud_stt is None:
+                    self.log.error("Phrase transcription failed: %s", local_exc)
+                    notify(
+                        "Dictation error",
+                        "Speech engine failed during dictation.",
+                        "critical",
+                    )
+                    if session.end_reason is None:
+                        session.end_reason = "error"
+                    return
+                self.log.warning(
+                    "Local transcription failed (%s); falling back to cloud", local_exc
+                )
+                try:
+                    text = self.cloud_stt.transcribe(audio)
+                except STTError as cloud_exc:
+                    self.log.error("Cloud transcription failed: %s", cloud_exc)
+                    notify(
+                        "Dictation error",
+                        "Speech engine failed during dictation.",
+                        "critical",
+                    )
+                    if session.end_reason is None:
+                        session.end_reason = "error"
+                    return
             if not text:
                 return
             self._deliver_text(session, text + " ")

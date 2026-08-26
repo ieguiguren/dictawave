@@ -6,7 +6,13 @@ keywords are resolved to characters (FR-013).
 
 from __future__ import annotations
 
+import io
+import json
 import re
+import urllib.error
+import urllib.request
+import uuid
+import wave
 
 from .notify import get_logger
 
@@ -107,7 +113,9 @@ class WhisperEngine:
     Device is auto-selected: CUDA when available, else CPU (logged at load, SC-V8).
     """
 
-    def __init__(self, model_name: str = "turbo", device: str = "auto", language: str = "en"):
+    def __init__(
+        self, model_name: str = "turbo", device: str = "auto", language: str = "en"
+    ):
         self.log = get_logger()
         self.model_name = model_name
         self.language = language
@@ -133,7 +141,9 @@ class WhisperEngine:
         try:
             import whisper
 
-            self.log.info("Loading whisper model %r on device=%s", self.model_name, self._device)
+            self.log.info(
+                "Loading whisper model %r on device=%s", self.model_name, self._device
+            )
             self._model = whisper.load_model(self.model_name, device=self._device)
         except Exception as exc:  # noqa: BLE001
             raise STTError(f"Could not load whisper model: {exc}") from exc
@@ -200,3 +210,112 @@ class WhisperEngine:
             if piece and not _is_hallucination(piece):
                 kept.append(piece)
         return " ".join(kept).strip()
+
+
+def _encode_wav_pcm16(audio_float32, sample_rate: int = 16000) -> bytes:  # noqa: ANN001
+    """Encode a mono float32 [-1, 1] array as 16-bit PCM WAV bytes."""
+    import numpy as np
+
+    pcm16 = (np.clip(audio_float32, -1.0, 1.0) * 32767.0).astype(np.int16)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm16.tobytes())
+    return buf.getvalue()
+
+
+def _post_transcription(
+    endpoint: str,
+    wav_bytes: bytes,
+    model: str,
+    language: str,
+    api_key: str,
+    timeout: float,
+) -> str:
+    """POST audio to an OpenAI-compatible /v1/audio/transcriptions endpoint; return its text."""
+    boundary = uuid.uuid4().hex
+
+    def field(name: str, value: str) -> bytes:
+        return (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'
+            f"{value}\r\n"
+        ).encode()
+
+    body = field("model", model)
+    if language:
+        body += field("language", language)
+    body += (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="audio.wav"\r\n'
+        "Content-Type: audio/wav\r\n\r\n"
+    ).encode()
+    body += wav_bytes + b"\r\n" + f"--{boundary}--\r\n".encode()
+
+    headers = {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
+    with urllib.request.urlopen(
+        req, timeout=timeout
+    ) as resp:  # noqa: S310 — endpoint is user-configured, https:// enforced by Config
+        payload = json.loads(resp.read().decode("utf-8"))
+    text = payload.get("text")
+    if not isinstance(text, str):
+        raise STTError(f"Unexpected response from cloud endpoint: {payload!r}")
+    return text
+
+
+class CloudWhisperEngine:
+    """Transcribes via a remote OpenAI-compatible Whisper HTTP endpoint.
+
+    Used when [cloud_fallback] is enabled: as a fallback if the local model fails to
+    load or transcribe (FR-015), or as the only backend on a machine with no local
+    Whisper install. Any server implementing POST /v1/audio/transcriptions (OpenAI's
+    API, or a self-hosted whisper.cpp / faster-whisper server) works.
+    """
+
+    def __init__(
+        self,
+        endpoint: str,
+        model: str,
+        language: str,
+        api_key: str = "",
+        timeout: float = 30.0,
+    ):
+        self.log = get_logger()
+        self.endpoint = endpoint
+        self.model = model
+        self.language = language
+        self.api_key = api_key
+        self.timeout = timeout
+
+    def is_ready(self) -> bool:
+        return bool(self.endpoint)
+
+    def load(self) -> None:
+        pass  # stateless: nothing to load, connection is made per request
+
+    def unload(self) -> None:
+        pass
+
+    def transcribe(self, audio_float32) -> str:  # noqa: ANN001 — numpy array
+        wav_bytes = _encode_wav_pcm16(audio_float32)
+        try:
+            text = _post_transcription(
+                self.endpoint,
+                wav_bytes,
+                self.model,
+                self.language,
+                self.api_key,
+                self.timeout,
+            )
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+            json.JSONDecodeError,
+        ) as exc:
+            raise STTError(f"Cloud transcription failed: {exc}") from exc
+        return resolve_punctuation(text, self.language)

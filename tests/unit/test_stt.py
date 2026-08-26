@@ -1,8 +1,21 @@
 """Unit tests for spoken punctuation keyword resolution (T013, SC-005)."""
 
+import json
+import wave
+from io import BytesIO
+from unittest import mock
+
+import numpy as np
 import pytest
 
-from dictawave.stt import WhisperEngine, _is_hallucination, resolve_punctuation
+from dictawave.stt import (
+    CloudWhisperEngine,
+    STTError,
+    WhisperEngine,
+    _encode_wav_pcm16,
+    _is_hallucination,
+    resolve_punctuation,
+)
 
 
 def test_hallucination_known_phrases():
@@ -26,9 +39,21 @@ def test_filter_segments_drops_silence_and_repeats():
     result = {
         "text": "ignored aggregate",
         "segments": [
-            {"text": " Gracias.", "no_speech_prob": 0.9, "avg_logprob": -0.3},  # silence
-            {"text": " quiero probar como va", "no_speech_prob": 0.1, "avg_logprob": -0.4},
-            {"text": " Gracias. Gracias.", "no_speech_prob": 0.1, "avg_logprob": -0.4},  # repeat
+            {
+                "text": " Gracias.",
+                "no_speech_prob": 0.9,
+                "avg_logprob": -0.3,
+            },  # silence
+            {
+                "text": " quiero probar como va",
+                "no_speech_prob": 0.1,
+                "avg_logprob": -0.4,
+            },
+            {
+                "text": " Gracias. Gracias.",
+                "no_speech_prob": 0.1,
+                "avg_logprob": -0.4,
+            },  # repeat
         ],
     }
     assert WhisperEngine._filter_segments(result) == "quiero probar como va"
@@ -81,3 +106,61 @@ def test_resolve_punctuation_spanish(spoken, expected):
 def test_spanish_punto_y_coma_precedence():
     # "punto y coma" must win over bare "punto"/"coma"
     assert resolve_punctuation("uno punto y coma dos", language="es") == "uno; dos"
+
+
+def test_encode_wav_pcm16_roundtrip():
+    audio = np.array([0.0, 0.5, -0.5, 1.0, -1.0], dtype=np.float32)
+    wav_bytes = _encode_wav_pcm16(audio, sample_rate=16000)
+    with wave.open(BytesIO(wav_bytes), "rb") as wf:
+        assert wf.getnchannels() == 1
+        assert wf.getsampwidth() == 2
+        assert wf.getframerate() == 16000
+        assert wf.getnframes() == len(audio)
+
+
+def _fake_urlopen_response(payload: dict):
+    body = json.dumps(payload).encode("utf-8")
+    cm = mock.MagicMock()
+    cm.__enter__.return_value.read.return_value = body
+    return cm
+
+
+def test_cloud_engine_transcribe_success():
+    engine = CloudWhisperEngine(
+        "https://example.com/v1/audio/transcriptions", "whisper-1", "en"
+    )
+    with mock.patch("dictawave.stt.urllib.request.urlopen") as urlopen:
+        urlopen.return_value = _fake_urlopen_response(
+            {"text": "hello comma world period"}
+        )
+        text = engine.transcribe(np.zeros(1600, dtype=np.float32))
+    assert text == "hello, world."
+    request = urlopen.call_args[0][0]
+    assert request.full_url == "https://example.com/v1/audio/transcriptions"
+    assert b'name="model"' in request.data
+    assert b'name="file"; filename="audio.wav"' in request.data
+
+
+def test_cloud_engine_sends_bearer_token_when_api_key_set():
+    engine = CloudWhisperEngine(
+        "https://example.com/v1/audio/transcriptions",
+        "whisper-1",
+        "en",
+        api_key="secret",
+    )
+    with mock.patch("dictawave.stt.urllib.request.urlopen") as urlopen:
+        urlopen.return_value = _fake_urlopen_response({"text": "ok"})
+        engine.transcribe(np.zeros(1600, dtype=np.float32))
+    request = urlopen.call_args[0][0]
+    assert request.get_header("Authorization") == "Bearer secret"
+
+
+def test_cloud_engine_wraps_network_errors_as_stterror():
+    engine = CloudWhisperEngine(
+        "https://example.com/v1/audio/transcriptions", "whisper-1", "en"
+    )
+    with mock.patch(
+        "dictawave.stt.urllib.request.urlopen", side_effect=OSError("boom")
+    ):
+        with pytest.raises(STTError):
+            engine.transcribe(np.zeros(1600, dtype=np.float32))

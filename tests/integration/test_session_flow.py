@@ -11,6 +11,7 @@ import pytest
 
 from dictawave.config import Config
 from dictawave.daemon import Daemon
+from dictawave.stt import STTError
 from dictawave.types import AudioChunk, DaemonState, DictationSession
 from dictawave.vad import FRAME_BYTES
 
@@ -18,7 +19,10 @@ from dictawave.vad import FRAME_BYTES
 @pytest.fixture(autouse=True)
 def _mute_beeps():
     """Avoid touching a real audio output device during tests."""
-    with mock.patch("dictawave.daemon.play_start"), mock.patch("dictawave.daemon.play_stop"):
+    with (
+        mock.patch("dictawave.daemon.play_start"),
+        mock.patch("dictawave.daemon.play_stop"),
+    ):
         yield
 
 
@@ -75,7 +79,9 @@ def test_double_tap_starts_only_when_idle():
 
 def test_press_during_cooldown_does_not_restart():
     daemon = make_daemon()
-    daemon._begin_session = lambda: (_ for _ in ()).throw(AssertionError("should not start"))
+    daemon._begin_session = lambda: (_ for _ in ()).throw(
+        AssertionError("should not start")
+    )
     daemon.state = DaemonState.IDLE
     daemon._cooldown_until = 200.0
     # Two taps that would normally start, but both fall inside the cooldown window.
@@ -121,6 +127,43 @@ def test_session_worker_clipboard_fallback_when_injection_fails():
     clip.assert_called_once()
     assert "hello world" in clip.call_args[0][0]
     assert daemon.state == DaemonState.IDLE
+
+
+def test_falls_back_to_cloud_when_local_stt_fails():
+    """If cloud_fallback is configured, a local STT failure is retried on the cloud engine."""
+    daemon = make_daemon()
+    daemon.stt.transcribe.side_effect = STTError("no GPU / model missing")
+    daemon.cloud_stt = mock.Mock()
+    daemon.cloud_stt.transcribe.return_value = "hello from the cloud"
+    daemon.state = DaemonState.DICTATING
+    daemon._session = DictationSession()
+    daemon._session.end_reason = "manual"
+
+    daemon._audio_queue.put(AudioChunk(data=loud_chunk()))
+    daemon._audio_queue.put(AudioChunk(data=b"", is_final=True))
+
+    daemon._session_worker()
+
+    daemon.injector.inject.assert_called_with("hello from the cloud ")
+    assert daemon.state == DaemonState.IDLE
+
+
+def test_session_errors_when_both_local_and_cloud_stt_fail():
+    daemon = make_daemon()
+    daemon.stt.transcribe.side_effect = STTError("local down")
+    daemon.cloud_stt = mock.Mock()
+    daemon.cloud_stt.transcribe.side_effect = STTError("cloud down")
+    daemon.state = DaemonState.DICTATING
+    session = DictationSession()
+    daemon._session = session
+
+    daemon._audio_queue.put(AudioChunk(data=loud_chunk()))
+    daemon._audio_queue.put(AudioChunk(data=b"", is_final=True))
+
+    daemon._session_worker()
+
+    daemon.injector.inject.assert_not_called()
+    assert session.end_reason == "error"
 
 
 def test_password_field_ends_session_without_injection():
