@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dictador"
+name = "dictawave"
 version = "0.1.0"
 description = "System-wide double-tap voice dictation daemon for Linux with local Whisper STT"
 readme = "README.md"
@@ -22,10 +22,10 @@ dependencies = [
 dev = ["pytest", "ruff"]
 
 [project.scripts]
-dictador = "dictador.__main__:main"
+dictawave = "dictawave.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["dictador*"]
+include = ["dictawave*"]
 
 [tool.ruff]
 line-length = 100

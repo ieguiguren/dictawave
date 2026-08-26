@@ -7,12 +7,12 @@ import logging.handlers
 import shutil
 import subprocess
 
-_LOG_IDENTIFIER = "dictador"
+_LOG_IDENTIFIER = "dictawave"
 _logger: logging.Logger | None = None
 
 
 def setup_logging(level: str = "INFO") -> logging.Logger:
-    """Configure the dictador logger to write to syslog.
+    """Configure the dictawave logger to write to syslog.
 
     Falls back to stderr if /dev/log is unavailable (e.g. in containers/tests).
     """
@@ -54,7 +54,7 @@ def notify(title: str, body: str = "", urgency: str = "normal") -> None:
         return
     try:
         subprocess.run(
-            ["notify-send", "--app-name=Dictador", f"--urgency={urgency}", title, body],
+            ["notify-send", "--app-name=DictaWave", f"--urgency={urgency}", title, body],
             check=False,
             timeout=5,
         )

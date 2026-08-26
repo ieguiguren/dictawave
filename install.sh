@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Dictador installer — see specs/001-double-tap-dictation/contracts/installer-cli.md
+# DictaWave installer — see specs/001-double-tap-dictation/contracts/installer-cli.md
 set -euo pipefail
 
-CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dictador"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dictawave"
 CONFIG_FILE="$CONFIG_DIR/config.toml"
 SERVICE_DIR="$HOME/.config/systemd/user"
-SERVICE_FILE="$SERVICE_DIR/dictador.service"
+SERVICE_FILE="$SERVICE_DIR/dictawave.service"
 BIN_DIR="$HOME/.local/bin"
-BIN_FILE="$BIN_DIR/dictador"
-UDEV_RULE="/etc/udev/rules.d/99-dictador.rules"
+BIN_FILE="$BIN_DIR/dictawave"
+UDEV_RULE="/etc/udev/rules.d/99-dictawave.rules"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 KEY_NAME=""
@@ -39,15 +39,15 @@ while [[ $# -gt 0 ]]; do
 done
 
 uninstall() {
-  echo "Uninstalling Dictador..."
-  systemctl --user stop dictador 2>/dev/null || true
-  systemctl --user disable dictador 2>/dev/null || true
+  echo "Uninstalling DictaWave..."
+  systemctl --user stop dictawave 2>/dev/null || true
+  systemctl --user disable dictawave 2>/dev/null || true
   rm -f "$SERVICE_FILE" "$BIN_FILE"
   systemctl --user daemon-reload 2>/dev/null || true
   if [[ -f "$UDEV_RULE" ]]; then
     sudo rm -f "$UDEV_RULE" && sudo udevadm control --reload-rules || true
   fi
-  echo "Dictador removed. Config preserved at $CONFIG_FILE"
+  echo "DictaWave removed. Config preserved at $CONFIG_FILE"
   exit 0
 }
 
@@ -122,7 +122,7 @@ echo "==> Installing daemon launcher to $BIN_FILE..."
 mkdir -p "$BIN_DIR"
 cat > "$BIN_FILE" <<EOF
 #!/usr/bin/env bash
-exec python3 -m dictador "\$@"
+exec python3 -m dictawave "\$@"
 EOF
 chmod +x "$BIN_FILE"
 
@@ -131,7 +131,7 @@ echo "==> Installing systemd user service..."
 mkdir -p "$SERVICE_DIR"
 cat > "$SERVICE_FILE" <<EOF
 [Unit]
-Description=Dictador voice dictation daemon
+Description=DictaWave voice dictation daemon
 After=graphical-session.target
 Wants=graphical-session.target
 
@@ -145,17 +145,17 @@ Restart=on-failure
 RestartSec=3
 StandardOutput=null
 StandardError=journal
-SyslogIdentifier=dictador
+SyslogIdentifier=dictawave
 
 [Install]
 WantedBy=default.target
 EOF
 
 systemctl --user daemon-reload
-systemctl --user enable --now dictador
+systemctl --user enable --now dictawave
 
 # --- Step 10: success ---
 echo ""
-echo "Dictador installed. Double-tap $KEY_NAME to start dictating."
-echo "Change the key later with: dictador --reconfigure"
-echo "Watch logs with:           journalctl --user -t dictador -f"
+echo "DictaWave installed. Double-tap $KEY_NAME to start dictating."
+echo "Change the key later with: dictawave --reconfigure"
+echo "Watch logs with:           journalctl --user -t dictawave -f"

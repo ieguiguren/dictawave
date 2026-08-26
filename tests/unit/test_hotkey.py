@@ -2,7 +2,7 @@
 
 from evdev import ecodes
 
-from dictador.hotkey import DoubleTapDetector, key_name_from_event
+from dictawave.hotkey import DoubleTapDetector, key_name_from_event
 
 KEY_DOWN = 1
 KEY_UP = 0

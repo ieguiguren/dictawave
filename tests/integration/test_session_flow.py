@@ -9,16 +9,16 @@ from unittest import mock
 
 import pytest
 
-from dictador.config import Config
-from dictador.daemon import Daemon
-from dictador.types import AudioChunk, DaemonState, DictationSession
-from dictador.vad import FRAME_BYTES
+from dictawave.config import Config
+from dictawave.daemon import Daemon
+from dictawave.types import AudioChunk, DaemonState, DictationSession
+from dictawave.vad import FRAME_BYTES
 
 
 @pytest.fixture(autouse=True)
 def _mute_beeps():
     """Avoid touching a real audio output device during tests."""
-    with mock.patch("dictador.daemon.play_start"), mock.patch("dictador.daemon.play_stop"):
+    with mock.patch("dictawave.daemon.play_start"), mock.patch("dictawave.daemon.play_stop"):
         yield
 
 
@@ -114,7 +114,7 @@ def test_session_worker_clipboard_fallback_when_injection_fails():
     daemon._audio_queue.put(AudioChunk(data=loud_chunk()))
     daemon._audio_queue.put(AudioChunk(data=b"", is_final=True))
 
-    with mock.patch("dictador.daemon.copy_to_clipboard", return_value=True) as clip:
+    with mock.patch("dictawave.daemon.copy_to_clipboard", return_value=True) as clip:
         daemon._session_worker()
 
     # Injection failed, so the transcript is routed to the clipboard.

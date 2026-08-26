@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Standalone trigger-key detector for Dictador.
+"""Standalone trigger-key detector for DictaWave.
 
 Press a key when prompted; this prints the evdev key name and code. With --write it
-sets the key directly in the Dictador config so the daemon picks it up on restart.
+sets the key directly in the DictaWave config so the daemon picks it up on restart.
 
 Usage:
   python3 scripts/detect_key.py            # detect and print the key name + code
   python3 scripts/detect_key.py --write    # detect and save it into config.toml
-  python3 scripts/detect_key.py --export    # print a shell line: DICTADOR_KEY=KEY_X
+  python3 scripts/detect_key.py --export    # print a shell line: DICTAWAVE_KEY=KEY_X
 
 Requires membership in the 'input' group:
   sudo usermod -aG input $USER   # then log out and back in
@@ -59,19 +59,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--write", action="store_true", help="save the key into config.toml")
-    group.add_argument("--export", action="store_true", help="print DICTADOR_KEY=... shell line")
+    group.add_argument("--export", action="store_true", help="print DICTAWAVE_KEY=... shell line")
     args = parser.parse_args(argv)
 
     key_name, key_code = detect_key()
 
     if args.export:
         # Machine-readable: eval-able in a shell, e.g. eval "$(detect_key.py --export)"
-        print(f"DICTADOR_KEY={key_name}")
+        print(f"DICTAWAVE_KEY={key_name}")
         return 0
 
     if args.write:
-        # Save into the Dictador config so the daemon uses it on next restart.
-        from dictador.config import CONFIG_PATH, Config, ConfigError, load_config, write_config
+        # Save into the DictaWave config so the daemon uses it on next restart.
+        from dictawave.config import CONFIG_PATH, Config, ConfigError, load_config, write_config
 
         try:
             cfg = load_config() if CONFIG_PATH.exists() else Config(key=key_name)
@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Failed to write config: {exc}", file=sys.stderr)
             return 1
         print(f"Saved {key_name} (code {key_code}) to {CONFIG_PATH}", file=sys.stderr)
-        print("Restart the daemon to apply: systemctl --user restart dictador", file=sys.stderr)
+        print("Restart the daemon to apply: systemctl --user restart dictawave", file=sys.stderr)
         return 0
 
     # Default: human-readable report.

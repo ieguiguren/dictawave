@@ -28,7 +28,7 @@ Follow-up TODOs:
 - TODO(WAYLAND): Confirm Wayland support scope (X11 first, Wayland as stretch goal?)
 -->
 
-# Dictador Constitution
+# DictaWave Constitution
 
 ## Core Principles
 
@@ -83,8 +83,8 @@ dictation tool at all.
 - **Key capture**: evdev (via `/dev/input`) or X11 XGrab API; ydotool for Wayland
 - **STT backend**: local Whisper (offline) or configurable cloud endpoint
 - **Text injection**: xdotool (X11), ydotool (Wayland), or AT-SPI accessibility bus
-- **Configuration file**: `~/.config/dictador/config.toml` (XDG Base Dir compliant)
-- **Daemon lifecycle**: systemd user service (`~/.config/systemd/user/dictador.service`)
+- **Configuration file**: `~/.config/dictawave/config.toml` (XDG Base Dir compliant)
+- **Daemon lifecycle**: systemd user service (`~/.config/systemd/user/dictawave.service`)
 - TODO(LANGUAGE): implementation language (Python 3.10+ vs Rust) confirmed at plan stage
 - TODO(STT_BACKEND): default STT backend confirmed at plan stage
 
@@ -96,7 +96,7 @@ The installer MUST perform these steps in order:
 2. Present an interactive key-detection prompt: "Press the key you want to use for
    dictation." Capture the raw key event.
 3. Display the detected key name and ask the user to confirm or retry.
-4. Write the confirmed key to `~/.config/dictador/config.toml`.
+4. Write the confirmed key to `~/.config/dictawave/config.toml`.
 5. Enable and start the systemd user service.
 6. Print a success message with instructions for changing the key later.
 

@@ -37,13 +37,13 @@ pip install --user sounddevice evdev webrtcvad tomli-w
 
 ```bash
 # Daemon runs automatically at login via systemd; to start now:
-systemctl --user start dictador
+systemctl --user start dictawave
 
 # Verify it is running:
-systemctl --user status dictador
+systemctl --user status dictawave
 
 # Watch live logs:
-journalctl --user -t dictador -f
+journalctl --user -t dictawave -f
 ```
 
 ---
@@ -63,7 +63,7 @@ journalctl --user -t dictador -f
 - "Hello, this is a test." appears (punctuation keywords resolved, SC-005)
 - HUD disappears within 500ms of 3.5s silence (SC-006)
 
-**Verify via log**: `journalctl --user -t dictador | grep "session"` shows session start and end events.
+**Verify via log**: `journalctl --user -t dictawave | grep "session"` shows session start and end events.
 
 ---
 
@@ -74,7 +74,7 @@ journalctl --user -t dictador -f
 2. Log in as the same user.
 3. Without running any manual command, double-tap the trigger key.
 
-**Expected**: Dictation activates immediately — the daemon started automatically at login. Verify with `systemctl --user is-active dictador` (should print `active`).
+**Expected**: Dictation activates immediately — the daemon started automatically at login. Verify with `systemctl --user is-active dictawave` (should print `active`).
 
 ---
 
@@ -123,7 +123,7 @@ journalctl --user -t dictador -f
 ### SC-V6: Idle Resource Usage
 **Setup**: Daemon running, no active session.
 **Steps**:
-1. `top -p $(systemctl --user show -p MainPID --value dictador)` for 60 seconds.
+1. `top -p $(systemctl --user show -p MainPID --value dictawave)` for 60 seconds.
 
 **Expected**: CPU usage below 1%, RSS memory below 50MB (SC-002).
 
@@ -133,7 +133,7 @@ journalctl --user -t dictador -f
 **Setup**: Temporarily rename the whisper model cache to simulate unavailability.
 **Steps**:
 1. `mv ~/.cache/whisper ~/.cache/whisper.bak`
-2. Restart daemon: `systemctl --user restart dictador`
+2. Restart daemon: `systemctl --user restart dictawave`
 3. Double-tap to activate dictation.
 
 **Expected**:
@@ -145,7 +145,7 @@ journalctl --user -t dictador -f
 
 ### SC-V8: GPU Acceleration Confirmed
 **Steps**:
-1. `journalctl --user -t dictador | grep -i "device"` after first dictation.
+1. `journalctl --user -t dictawave | grep -i "device"` after first dictation.
 
 **Expected**: Log line shows `device=cuda` (or `device=cpu` if no CUDA available).
 
@@ -154,10 +154,10 @@ journalctl --user -t dictador -f
 ## Reconfigure Trigger Key
 
 ```bash
-dictador --reconfigure     # Interactive key detection; rewrites config; restarts daemon
+dictawave --reconfigure     # Interactive key detection; rewrites config; restarts daemon
 # OR edit directly:
-nano ~/.config/dictador/config.toml   # Change [hotkey] key = "KEY_RIGHTALT"
-systemctl --user restart dictador
+nano ~/.config/dictawave/config.toml   # Change [hotkey] key = "KEY_RIGHTALT"
+systemctl --user restart dictawave
 ```
 
 ---
@@ -166,6 +166,6 @@ systemctl --user restart dictador
 
 ```bash
 ./install.sh --uninstall
-# Config preserved at ~/.config/dictador/config.toml
-# Remove manually if desired: rm -rf ~/.config/dictador/
+# Config preserved at ~/.config/dictawave/config.toml
+# Remove manually if desired: rm -rf ~/.config/dictawave/
 ```

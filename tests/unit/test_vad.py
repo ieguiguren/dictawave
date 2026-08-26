@@ -1,6 +1,6 @@
 """Unit tests for silence-based VAD timeout (T012)."""
 
-from dictador.vad import FRAME_BYTES, SilenceDetector
+from dictawave.vad import FRAME_BYTES, SilenceDetector
 
 
 def silent_pcm(seconds: float) -> bytes:

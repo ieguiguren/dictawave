@@ -1,6 +1,6 @@
 # Contract: config.toml Schema
 
-**File**: `~/.config/dictador/config.toml`
+**File**: `~/.config/dictawave/config.toml`
 **Format**: TOML (parsed by Python `tomllib` stdlib)
 
 ## Full Schema with Defaults

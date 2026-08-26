@@ -2,7 +2,7 @@
 
 import pytest
 
-from dictador.stt import WhisperEngine, _is_hallucination, resolve_punctuation
+from dictawave.stt import WhisperEngine, _is_hallucination, resolve_punctuation
 
 
 def test_hallucination_known_phrases():

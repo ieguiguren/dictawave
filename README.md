@@ -1,4 +1,4 @@
-# Dictador
+# DictaWave
 
 System-wide double-tap voice dictation for Linux, powered by a local Whisper model
 (GPU-accelerated when an NVIDIA card is present). Double-tap your chosen key, speak,
@@ -52,8 +52,8 @@ The daemon starts automatically at every login (including after reboot) via a sy
 user service, so it is always waiting for your double-tap.
 
 ```bash
-systemctl --user status dictador      # check it's running
-journalctl --user -t dictador -f      # live logs
+systemctl --user status dictawave      # check it's running
+journalctl --user -t dictawave -f      # live logs
 ```
 
 Double-tap your trigger key, speak, then double-tap again (or pause) to finish.
@@ -67,22 +67,22 @@ notification. Dictation is intentionally blocked in password fields.
 ```bash
 python3 scripts/detect_key.py          # print the evdev name + code of a pressed key
 python3 scripts/detect_key.py --write   # detect and save it into the config
-dictador --reconfigure                  # same, then prompts to restart the daemon
+dictawave --reconfigure                  # same, then prompts to restart the daemon
 ```
 
-Or edit `~/.config/dictador/config.toml` directly and run
-`systemctl --user restart dictador`.
+Or edit `~/.config/dictawave/config.toml` directly and run
+`systemctl --user restart dictawave`.
 
 ## Configuration
 
-`~/.config/dictador/config.toml` — see
+`~/.config/dictawave/config.toml` — see
 [contracts/config-schema.md](specs/001-double-tap-dictation/contracts/config-schema.md)
 for the full schema and validation rules.
 
 ## Uninstall
 
 ```bash
-./install.sh --uninstall    # config preserved at ~/.config/dictador/
+./install.sh --uninstall    # config preserved at ~/.config/dictawave/
 ```
 
 ## Development
@@ -90,13 +90,13 @@ for the full schema and validation rules.
 ```bash
 pip install --user --break-system-packages pytest ruff
 python3 -m pytest tests/ -q
-ruff check dictador/
+ruff check dictawave/
 ```
 
 ## Troubleshooting
 
 - **Double-tap does nothing**: confirm `input` group membership (`groups | grep input`)
-  and that you logged out/in after install. Check `journalctl --user -t dictador`.
+  and that you logged out/in after install. Check `journalctl --user -t dictawave`.
 - **No HUD overlay**: install `gir1.2-gtk-4.0`. The daemon runs fine without it.
 - **No text appears but logs show transcription**: ensure `xdotool` is installed and
   you are on an X11 session (`echo $XDG_SESSION_TYPE`).

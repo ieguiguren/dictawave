@@ -2,7 +2,7 @@
 
 import pytest
 
-from dictador.config import Config, ConfigError, load_config, write_config
+from dictawave.config import Config, ConfigError, load_config, write_config
 
 
 def valid_config(**overrides) -> Config:

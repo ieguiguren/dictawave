@@ -77,7 +77,7 @@ class Daemon:
             notify("Dictation unavailable", str(exc), urgency="critical")
             return 2
 
-        self.log.info("Dictador running; double-tap %s to dictate", self.config.key)
+        self.log.info("DictaWave running; double-tap %s to dictate", self.config.key)
         self._stop.wait()
         self._shutdown()
         return 0

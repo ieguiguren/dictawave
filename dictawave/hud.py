@@ -68,7 +68,7 @@ class HUD:
         self._thread.start()
 
     def _run_gtk(self) -> None:
-        self._app = Gtk.Application(application_id="com.dictador.hud")
+        self._app = Gtk.Application(application_id="com.dictawave.hud")
         self._app.connect("activate", self._on_activate)
         self._app.run(None)
 

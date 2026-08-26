@@ -119,7 +119,7 @@
 
 ## Decision 9: Configuration
 
-**Decision**: TOML format at `~/.config/dictador/config.toml` using `tomllib` (Python 3.11+ stdlib)
+**Decision**: TOML format at `~/.config/dictawave/config.toml` using `tomllib` (Python 3.11+ stdlib)
 
 **Rationale**: Python 3.12 includes `tomllib` in the stdlib (read-only). For writes, use `tomli-w`. XDG-compliant path as mandated by constitution.
 
@@ -149,7 +149,7 @@ vad_aggressiveness = 2    # 0-3; webrtcvad aggressiveness level
 
 **Decision**: Python `logging` module with `logging.handlers.SysLogHandler`
 
-**Rationale**: Routes all daemon events (session start/end, errors, STT failures) to `/dev/log` (syslog). Viewable via `journalctl -t dictador` when running as a systemd user service. No log file needed.
+**Rationale**: Routes all daemon events (session start/end, errors, STT failures) to `/dev/log` (syslog). Viewable via `journalctl -t dictawave` when running as a systemd user service. No log file needed.
 
 ---
 

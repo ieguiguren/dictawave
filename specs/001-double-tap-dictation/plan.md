@@ -28,7 +28,7 @@ A system-wide Linux voice dictation daemon triggered by a user-configured double
 - `xclip` (installed at `/usr/bin`) — clipboard fallback
 - `notify-send` (installed at `/usr/bin`) — desktop notifications
 
-**Storage**: `~/.config/dictador/config.toml` (TOML, XDG Base Dir). No database. No audio files persisted.
+**Storage**: `~/.config/dictawave/config.toml` (TOML, XDG Base Dir). No database. No audio files persisted.
 
 **Testing**: `pytest` with `unittest.mock` for unit tests; manual integration tests per `quickstart.md`
 
@@ -90,7 +90,7 @@ specs/001-double-tap-dictation/
 ### Source Code (repository root)
 
 ```text
-dictador/
+dictawave/
 ├── __init__.py
 ├── __main__.py          # Entry point: parse args, load config, start daemon
 ├── daemon.py            # State machine (IDLE / DICTATING / COMMITTING)

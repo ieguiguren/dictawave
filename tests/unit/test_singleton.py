@@ -2,17 +2,17 @@
 
 import pytest
 
-from dictador.singleton import AlreadyRunning, SingleInstanceLock
+from dictawave.singleton import AlreadyRunning, SingleInstanceLock
 
 
 def test_single_lock_acquires(tmp_path):
-    lock = SingleInstanceLock(path=tmp_path / "dictador.lock")
+    lock = SingleInstanceLock(path=tmp_path / "dictawave.lock")
     lock.acquire()
     lock.release()
 
 
 def test_second_lock_is_refused(tmp_path):
-    path = tmp_path / "dictador.lock"
+    path = tmp_path / "dictawave.lock"
     first = SingleInstanceLock(path=path)
     first.acquire()
     second = SingleInstanceLock(path=path)
@@ -22,7 +22,7 @@ def test_second_lock_is_refused(tmp_path):
 
 
 def test_lock_reusable_after_release(tmp_path):
-    path = tmp_path / "dictador.lock"
+    path = tmp_path / "dictawave.lock"
     first = SingleInstanceLock(path=path)
     first.acquire()
     first.release()
@@ -33,7 +33,7 @@ def test_lock_reusable_after_release(tmp_path):
 
 
 def test_lock_writes_pid(tmp_path):
-    path = tmp_path / "dictador.lock"
+    path = tmp_path / "dictawave.lock"
     lock = SingleInstanceLock(path=path)
     lock.acquire()
     content = path.read_text().strip()

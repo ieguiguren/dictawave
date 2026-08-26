@@ -14,7 +14,7 @@ import tomli_w
 
 CONFIG_PATH = Path(
     os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")
-) / "dictador" / "config.toml"
+) / "dictawave" / "config.toml"
 
 
 class ConfigError(Exception):
@@ -105,7 +105,7 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
     """Load and validate config from disk. Raises ConfigError if missing or invalid."""
     if not path.exists():
         raise ConfigError(
-            f"Config file not found at {path}. Run ./install.sh or 'dictador --reconfigure'."
+            f"Config file not found at {path}. Run ./install.sh or 'dictawave --reconfigure'."
         )
     try:
         with open(path, "rb") as fh:

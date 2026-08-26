@@ -1,23 +1,23 @@
 # Contract: systemd User Service
 
-**File**: `~/.config/systemd/user/dictador.service`
+**File**: `~/.config/systemd/user/dictawave.service`
 
 ## Unit Definition
 
 ```ini
 [Unit]
-Description=Dictador voice dictation daemon
+Description=DictaWave voice dictation daemon
 After=graphical-session.target
 Wants=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/dictador
+ExecStart=%h/.local/bin/dictawave
 Restart=on-failure
 RestartSec=3
 StandardOutput=null
 StandardError=journal
-SyslogIdentifier=dictador
+SyslogIdentifier=dictawave
 
 [Install]
 WantedBy=default.target
@@ -27,11 +27,11 @@ WantedBy=default.target
 
 | Command | Effect |
 |---|---|
-| `systemctl --user enable --now dictador` | Enable auto-start at every login (including after reboot) and start now |
-| `systemctl --user stop dictador` | Stop daemon; trigger key resumes pass-through |
-| `systemctl --user restart dictador` | Pick up config changes |
-| `journalctl --user -t dictador -f` | Live log tail |
-| `systemctl --user disable dictador` | Remove from login autostart |
+| `systemctl --user enable --now dictawave` | Enable auto-start at every login (including after reboot) and start now |
+| `systemctl --user stop dictawave` | Stop daemon; trigger key resumes pass-through |
+| `systemctl --user restart dictawave` | Pick up config changes |
+| `journalctl --user -t dictawave -f` | Live log tail |
+| `systemctl --user disable dictawave` | Remove from login autostart |
 
 ## Restart Behaviour
 

@@ -1,9 +1,9 @@
-"""Dictador entry point: load config, set up logging, run the daemon.
+"""DictaWave entry point: load config, set up logging, run the daemon.
 
 Usage:
-  dictador                 Run the daemon (normally started by systemd).
-  dictador --reconfigure   Interactively re-detect the trigger key and rewrite config.
-  dictador --version       Print version and exit.
+  dictawave                 Run the daemon (normally started by systemd).
+  dictawave --reconfigure   Interactively re-detect the trigger key and rewrite config.
+  dictawave --version       Print version and exit.
 """
 
 from __future__ import annotations
@@ -67,14 +67,14 @@ def _reconfigure() -> int:
 
         write_config(Config(key=detected), overwrite=True)
     print(f"Saved {detected} to {CONFIG_PATH}. Restart the daemon to apply:")
-    print("  systemctl --user restart dictador")
+    print("  systemctl --user restart dictawave")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="dictador", description=__doc__)
+    parser = argparse.ArgumentParser(prog="dictawave", description=__doc__)
     parser.add_argument("--reconfigure", action="store_true", help="re-detect the trigger key")
-    parser.add_argument("--version", action="version", version=f"dictador {__version__}")
+    parser.add_argument("--version", action="version", version=f"dictawave {__version__}")
     args = parser.parse_args(argv)
 
     if args.reconfigure:

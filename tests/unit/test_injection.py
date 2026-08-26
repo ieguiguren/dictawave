@@ -2,8 +2,8 @@
 
 from unittest import mock
 
-from dictador import clipboard, injection
-from dictador.injection import FocusInfo, TextInjector
+from dictawave import clipboard, injection
+from dictawave.injection import FocusInfo, TextInjector
 
 
 def test_password_field_detected_blocks_injection():

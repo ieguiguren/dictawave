@@ -8,11 +8,11 @@ from pathlib import Path
 
 _LOCK_PATH = Path(
     os.environ.get("XDG_RUNTIME_DIR", os.environ.get("TMPDIR", "/tmp"))
-) / "dictador.lock"
+) / "dictawave.lock"
 
 
 class AlreadyRunning(Exception):
-    """Raised when another dictador instance already holds the lock."""
+    """Raised when another dictawave instance already holds the lock."""
 
 
 class SingleInstanceLock:
@@ -35,7 +35,7 @@ class SingleInstanceLock:
         except OSError as exc:
             os.close(fd)
             raise AlreadyRunning(
-                f"Another dictador instance is already running (lock: {self.path})"
+                f"Another dictawave instance is already running (lock: {self.path})"
             ) from exc
         os.ftruncate(fd, 0)
         os.write(fd, f"{os.getpid()}\n".encode())

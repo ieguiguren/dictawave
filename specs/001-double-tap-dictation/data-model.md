@@ -79,7 +79,7 @@ In-memory unit flowing from the STT thread to the injection thread. Never persis
 
 ## Configuration File Schema
 
-**Path**: `~/.config/dictador/config.toml`
+**Path**: `~/.config/dictawave/config.toml`
 
 ```toml
 [hotkey]
@@ -114,7 +114,7 @@ log_level = "INFO"           # Syslog level: DEBUG / INFO / WARNING / ERROR
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                   dictador process                   │
+│                   dictawave process                   │
 │                                                      │
 │  [evdev thread] ──key events──► [daemon thread]      │
 │                                      │               │
