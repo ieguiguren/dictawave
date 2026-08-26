@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dictador"
+version = "0.1.0"
+description = "System-wide double-tap voice dictation daemon for Linux with local Whisper STT"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "sounddevice",
+    "evdev",
+    "webrtcvad",
+    "tomli-w",
+    # openai-whisper, torch, and PyGObject are expected to be provided by the system.
+    # GTK 4 typelib must be installed via: sudo apt install gir1.2-gtk-4.0 libgtk-4-dev
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+dictador = "dictador.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["dictador*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

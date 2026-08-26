@@ -1,0 +1,104 @@
+# Dictador
+
+System-wide double-tap voice dictation for Linux, powered by a local Whisper model
+(GPU-accelerated when an NVIDIA card is present). Double-tap your chosen key, speak,
+and the transcribed text is typed into whatever application has focus. Audio is
+processed entirely on-device and discarded immediately after transcription.
+
+## How it works
+
+```
+double-tap key (evdev) → audio capture (16kHz mono) → VAD phrase segmentation
+   → local Whisper (CUDA) → xdotool text injection at the cursor
+```
+
+A floating GTK4 HUD shows a live microphone-volume bar while dictating. Dictation
+ends on a second double-tap or after 3.5s of silence.
+
+## Requirements
+
+| Component | Provided by | Notes |
+|---|---|---|
+| Python 3.12 | system | |
+| openai-whisper + PyTorch (CUDA) | already installed | `pip show openai-whisper` |
+| `xdotool`, `xclip`, `notify-send` | `sudo apt install xdotool xclip libnotify-bin` | |
+| `pyatspi` | system (`python3-pyatspi`) | password-field detection |
+| GTK 4 typelib | `sudo apt install gir1.2-gtk-4.0 libgtk-4-dev` | optional; HUD degrades gracefully if absent |
+| `sounddevice`, `evdev`, `webrtcvad`, `tomli-w` | installed by `install.sh` (pip) | |
+| `input` group membership | `sudo usermod -aG input $USER` | required for global key capture |
+
+Target platform: Linux desktop on **X11**. Wayland is out of scope for this version
+(key capture via evdev is Wayland-compatible, but text injection uses xdotool).
+
+## Install
+
+```bash
+sudo apt install xdotool xclip libnotify-bin gir1.2-gtk-4.0 libgtk-4-dev
+./install.sh                 # interactive: press your trigger key when prompted
+# Log out and back in if you were just added to the 'input' group.
+```
+
+Non-interactive:
+
+```bash
+./install.sh --key KEY_RIGHTCTRL --model turbo
+```
+
+The first run downloads the Whisper `turbo` model (~1.5GB) into `~/.cache/whisper`.
+
+## Usage
+
+The daemon starts automatically at every login (including after reboot) via a systemd
+user service, so it is always waiting for your double-tap.
+
+```bash
+systemctl --user status dictador      # check it's running
+journalctl --user -t dictador -f      # live logs
+```
+
+Double-tap your trigger key, speak, then double-tap again (or pause) to finish.
+Spoken punctuation is supported: say "comma", "period", "question mark", "new line", etc.
+
+If no text field is focused, the transcript is copied to your clipboard with a
+notification. Dictation is intentionally blocked in password fields.
+
+## Detecting / changing the trigger key
+
+```bash
+python3 scripts/detect_key.py          # print the evdev name + code of a pressed key
+python3 scripts/detect_key.py --write   # detect and save it into the config
+dictador --reconfigure                  # same, then prompts to restart the daemon
+```
+
+Or edit `~/.config/dictador/config.toml` directly and run
+`systemctl --user restart dictador`.
+
+## Configuration
+
+`~/.config/dictador/config.toml` — see
+[contracts/config-schema.md](specs/001-double-tap-dictation/contracts/config-schema.md)
+for the full schema and validation rules.
+
+## Uninstall
+
+```bash
+./install.sh --uninstall    # config preserved at ~/.config/dictador/
+```
+
+## Development
+
+```bash
+pip install --user --break-system-packages pytest ruff
+python3 -m pytest tests/ -q
+ruff check dictador/
+```
+
+## Troubleshooting
+
+- **Double-tap does nothing**: confirm `input` group membership (`groups | grep input`)
+  and that you logged out/in after install. Check `journalctl --user -t dictador`.
+- **No HUD overlay**: install `gir1.2-gtk-4.0`. The daemon runs fine without it.
+- **No text appears but logs show transcription**: ensure `xdotool` is installed and
+  you are on an X11 session (`echo $XDG_SESSION_TYPE`).
+- **AT-SPI warnings**: some apps (Electron, terminals) expose no accessibility tree;
+  dictation still works, but password-field detection cannot run for those apps.
