@@ -1,9 +1,17 @@
 # DictaWave
 
-System-wide double-tap voice dictation for Linux, powered by a local Whisper model
-(GPU-accelerated when an NVIDIA card is present). Double-tap your chosen key, speak,
-and the transcribed text is typed into whatever application has focus. Audio is
-processed entirely on-device and discarded immediately after transcription.
+**macOS has had system-wide dictation built in for over a decade — double-tap a key
+anywhere and talk. Linux never got the equivalent. So I built it.**
+
+DictaWave is that missing feature: system-wide double-tap voice dictation for Linux,
+powered by a local Whisper model (GPU-accelerated when an NVIDIA card is present).
+Double-tap your chosen key in *any* app, speak, and the transcribed text is typed
+right where your cursor is. No cloud round-trip required — audio is processed
+entirely on-device and discarded immediately after transcription.
+
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![Platform: Linux X11](https://img.shields.io/badge/platform-Linux%20(X11)-lightgrey)
 
 ## How it works
 
