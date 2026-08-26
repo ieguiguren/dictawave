@@ -29,6 +29,12 @@ or after 3.5s of silence.
 available — see [Requirements](#requirements) — but it's entirely optional; the
 daemon runs the same without it.)
 
+The daemon sits idle at near-zero GPU cost: the Whisper model is not loaded into
+GPU memory until your first double-tap, and is unloaded again (freeing VRAM) after
+2 minutes of inactivity — configurable via `idle_unload_seconds` in
+[the config](#configuration) (`0` keeps it resident once loaded). Each dictation
+after an unload has a one-time reload delay while the model loads back in.
+
 ## Requirements
 
 | Component | Provided by | Notes |
