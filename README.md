@@ -1,5 +1,7 @@
 # DictaWave
 
+***English** · [Español](README.es.md)*
+
 **macOS has had system-wide dictation built in for over a decade — double-tap a key
 anywhere and talk. Linux never got the equivalent. So I built it.**
 
