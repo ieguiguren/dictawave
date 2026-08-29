@@ -119,6 +119,8 @@ It is used automatically whenever the local model fails to load or transcribe â€
 also covers machines with no GPU or no `openai-whisper` installed, effectively making
 the remote endpoint the only backend in practice.
 
+Endpoints must use TLS: plain HTTP is rejected at config validation time.
+
 ## Uninstall
 
 ```bash

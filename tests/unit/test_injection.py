@@ -49,9 +49,11 @@ def test_type_method_uses_nonzero_delay():
 
 def test_paste_method_sets_clipboard_and_pastes():
     """The 'paste' method copies via xclip (UTF-8) then sends Ctrl+V (accent-safe)."""
-    inj = TextInjector(method="paste")
-    inj._xdotool = "/usr/bin/xdotool"
-    inj._xclip = "/usr/bin/xclip"
+    # Resolve both binaries at construction: a real which() on a host without xclip
+    # would silently downgrade method to "type" before inject() is ever called.
+    with mock.patch.object(injection.shutil, "which", side_effect=lambda n: f"/usr/bin/{n}"):
+        inj = TextInjector(method="paste")
+    assert inj.method == "paste"
     with mock.patch.object(injection.subprocess, "run") as run:
         assert inj.inject("¿qué tal? más café") is True
         # First call: xclip receives the UTF-8 text on stdin.
